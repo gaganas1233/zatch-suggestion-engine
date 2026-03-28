@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Zatch Suggestion Demo</title>
+    <style>
+        body { font-family: Arial; padding: 40px; }
+        input { width: 300px; padding: 10px; font-size: 16px; }
+        ul { list-style: none; padding: 0; margin-top: 5px; width: 300px; border: 1px solid #ccc; }
+        li { padding: 10px; cursor: pointer; }
+        li:hover { background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+
+<h2>🔍 Zatch Search</h2>
+
+<input 
+    type="text" 
+    id="searchBox" 
+    placeholder="Start typing..." 
+    onkeyup="getSuggestions()" 
+/>
+
+<ul id="suggestions"></ul>
+
+<script>
+async function getSuggestions() {
+    let query = document.getElementById("searchBox").value;
+
+    if (query.length === 0) {
+        document.getElementById("suggestions").innerHTML = "";
+        return;
+    }
+
+    let res = await fetch(`http://127.0.0.1:8000/suggest?query=${query}`);
+    let data = await res.json();
+
+    let html = "";
+
+    data.suggestions.forEach(item => {
+        html += `<li onclick="selectItem('${item.name}')">${item.name}</li>`;
+    });
+
+    document.getElementById("suggestions").innerHTML = html;
+}
+
+function selectItem(name) {
+    document.getElementById("searchBox").value = name;
+    document.getElementById("suggestions").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
